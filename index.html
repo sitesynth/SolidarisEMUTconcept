@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solidaris e-Mut</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #DA002F;
+    --red-light: #fdf0f2;
+    --red-dark: #b00025;
+    --bg: #f5f4f2;
+    --surface: #ffffff;
+    --surface2: #eeede9;
+    --text: #1c1917;
+    --text-muted: #6b6560;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --blue: #1d4ed8;
+    --blue-bg: #dbeafe;
+    --orange: #b45309;
+    --orange-bg: #fef3c7;
+    --border: rgba(0,0,0,0.08);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow-hover: 0 6px 32px rgba(0,0,0,0.11);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:14px; }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:0 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:60px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:var(--shadow);
+  }
+  .logo { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .logo-svg { flex-shrink:0; display:flex; }
+  .logo-wordmark { display:flex; flex-direction:column; line-height:1; }
+  .logo-text { font-size:20px; font-weight:700; color:var(--red); letter-spacing:-0.5px; }
+  .logo-sub  { font-size:10px; color:var(--text-muted); font-weight:500; letter-spacing:1.2px; text-transform:uppercase; margin-top:2px; }
+
+  .topbar-right { display:flex; align-items:center; gap:4px; }
+  .lang-switch { display:flex; gap:2px; background:var(--surface2); border-radius:7px; padding:3px; margin-right:8px; }
+  .lang-btn { padding:4px 10px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; border:none; background:transparent; color:var(--text-muted); transition:all .2s; font-family:'Inter',sans-serif; letter-spacing:.3px; }
+  .lang-btn.active { background:var(--red); color:white; }
+
+  .topbar-action { display:flex; align-items:center; gap:5px; padding:6px 10px; border-radius:8px; background:transparent; border:none; cursor:pointer; font-size:12.5px; font-weight:500; color:var(--text-muted); font-family:'Inter',sans-serif; transition:background .2s; position:relative; white-space:nowrap; }
+  .topbar-action:hover { background:var(--red-light); color:var(--red); }
+  .notif-count { position:absolute; top:-4px; left:-4px; background:var(--red); color:white; border-radius:50%; width:15px; height:15px; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid white; }
+
+  .user-pill { display:flex; align-items:center; gap:8px; background:var(--surface2); border-radius:9px; padding:4px 12px 4px 4px; cursor:pointer; border:none; font-family:'Inter',sans-serif; transition:background .2s; margin-left:4px; }
+  .user-pill:hover { background:var(--red-light); }
+  .user-avatar { width:28px; height:28px; background:var(--red); border-radius:7px; color:white; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .user-name { font-size:13px; font-weight:600; color:var(--text); }
+
+  /* ─── MAIN NAV ─── */
+  .main-nav { background:var(--surface); border-bottom:1px solid var(--border); padding:0 32px; display:flex; }
+  .main-nav-item { padding:13px 18px; font-size:13.5px; font-weight:500; color:var(--text-muted); cursor:pointer; border:none; background:transparent; position:relative; transition:color .2s; font-family:'Inter',sans-serif; white-space:nowrap; }
+  .main-nav-item:hover { color:var(--text); }
+  .main-nav-item.active { color:var(--red); font-weight:600; }
+  .main-nav-item.active::after { content:''; position:absolute; bottom:0; left:18px; right:18px; height:3px; background:var(--red); border-radius:2px 2px 0 0; }
+
+  /* ─── SUB NAV ─── */
+  .sub-nav { background:var(--surface); border-bottom:1px solid var(--border); padding:0 32px; display:none; }
+  .sub-nav-item { padding:9px 18px; font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; border:none; background:transparent; position:relative; transition:color .2s; font-family:'Inter',sans-serif; white-space:nowrap; }
+  .sub-nav-item:hover { color:var(--text); }
+  .sub-nav-item.active { color:var(--red); font-weight:600; }
+  .sub-nav-item.active::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--red); }
+
+  /* ─── PAGES ─── */
+  .page { display:none; }
+  .page.active { display:block; animation:fadeUp .3s ease both; }
+  .main { max-width:1060px; margin:0 auto; padding:32px 32px 72px; }
+
+  /* ─── TYPOGRAPHY ─── */
+  .page-title { font-size:24px; font-weight:700; color:var(--red); margin-bottom:18px; letter-spacing:-0.3px; }
+  .section-heading { font-size:16px; font-weight:700; color:var(--red); margin:24px 0 11px; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+  .stat-card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); padding:22px; transition:box-shadow .3s,transform .3s; box-shadow:var(--shadow); }
+  .stat-card:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+  .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+  .stat-label { font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.7px; margin-bottom:6px; }
+  .stat-amount { font-size:28px; font-weight:700; letter-spacing:-1px; margin-bottom:3px; }
+  .stat-meta { font-size:12px; color:var(--text-muted); }
+  .stat-bar { width:28px; height:3px; border-radius:2px; margin-top:12px; }
+
+  /* ─── CARDS ─── */
+  .card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); padding:22px; margin-bottom:13px; box-shadow:var(--shadow); }
+
+  /* ─── INFO BANNER ─── */
+  .info-banner { background:var(--surface); border-left:3px solid var(--blue); border-radius:6px; padding:13px 16px; font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-bottom:16px; display:flex; gap:9px; align-items:flex-start; }
+  .info-icon { flex-shrink:0; color:var(--blue); margin-top:1px; }
+
+  /* ─── FILTERS ─── */
+  .filters-card { background:var(--surface); border-radius:var(--radius); padding:16px 20px; border:1px solid var(--border); margin-bottom:14px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; box-shadow:var(--shadow); }
+  .filter-label { font-size:13px; font-weight:600; color:var(--text-muted); }
+  .year-tabs { display:flex; gap:3px; background:var(--surface2); border-radius:8px; padding:3px; }
+  .year-tab { padding:5px 13px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; border:none; background:transparent; color:var(--text-muted); transition:all .2s; font-family:'Inter',sans-serif; }
+  .year-tab.active { background:var(--red); color:white; }
+  .checkbox-filter { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; color:var(--text-muted); font-weight:500; }
+  .checkbox-filter input { width:14px; height:14px; accent-color:var(--red); cursor:pointer; }
+
+  /* ─── TABLE ─── */
+  .table-card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; box-shadow:var(--shadow); }
+  .table-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .table-title { font-size:14px; font-weight:600; }
+  .table-actions { display:flex; gap:7px; }
+  table { width:100%; border-collapse:collapse; }
+  thead th { padding:10px 18px; font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.7px; background:var(--surface2); text-align:left; border-bottom:1px solid var(--border); }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--bg); }
+  tbody td { padding:15px 18px; font-size:13.5px; vertical-align:middle; }
+  .td-check { width:40px; }
+  .td-check input { width:14px; height:14px; accent-color:var(--red); cursor:pointer; }
+
+  /* ─── BUTTONS ─── */
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 15px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all .2s; font-family:'Inter',sans-serif; }
+  .btn-primary { background:var(--red); color:white; box-shadow:0 2px 8px rgba(218,0,47,.2); }
+  .btn-primary:hover { background:var(--red-dark); transform:translateY(-1px); }
+  .btn-ghost { background:var(--surface2); color:var(--text-muted); }
+  .btn-ghost:hover { background:var(--red-light); color:var(--red); }
+
+  /* ─── BADGES ─── */
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+  .badge-green  { background:var(--green-bg); color:var(--green); }
+  .badge-blue   { background:var(--blue-bg);  color:var(--blue);  }
+  .badge-orange { background:var(--orange-bg);color:var(--orange);}
+
+  /* ─── AMOUNTS ─── */
+  .amt-pos { font-size:16px; font-weight:700; color:var(--green); }
+  .amt-neg { font-size:16px; font-weight:700; color:var(--red);   }
+
+  /* ─── EXPANDED ROW ─── */
+  .expanded-row { display:none; }
+  .expanded-row.open { display:table-row; }
+  .expanded-content { background:var(--bg); padding:16px 18px; }
+  .detail-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .detail-item label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); display:block; margin-bottom:3px; }
+  .detail-item span { font-size:13.5px; font-weight:500; }
+  .expand-btn { width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-muted); transition:all .2s; }
+  .expand-btn:hover { background:var(--surface2); color:var(--text); }
+
+  /* ─── TABLE FOOTER ─── */
+  .table-footer { padding:12px 18px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--surface2); }
+  .footer-info { font-size:12px; color:var(--text-muted); }
+  .per-page { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); }
+  .per-page select { border:1px solid var(--border); border-radius:6px; padding:3px 7px; font-family:'Inter',sans-serif; font-size:12px; background:white; }
+
+  /* ─── DATA ROWS ─── */
+  .data-row { display:grid; grid-template-columns:230px 1fr; padding:11px 0; border-bottom:1px solid var(--border); align-items:start; }
+  .data-row:last-child { border-bottom:none; }
+  .data-key { font-size:13.5px; font-weight:600; color:var(--text-muted); }
+  .data-val { font-size:13.5px; color:var(--text); line-height:1.6; }
+  .data-link { color:var(--blue); font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+  .data-link:hover { text-decoration:underline; }
+
+  /* ─── SUCCESS BOX ─── */
+  .success-box { display:flex; align-items:center; gap:8px; background:var(--green-bg); border-radius:8px; padding:11px 16px; font-size:13.5px; color:var(--green); font-weight:600; margin-bottom:14px; }
+
+  /* ─── CORRESPONDENTIE ─── */
+  .corr-list { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; box-shadow:var(--shadow); }
+  .corr-item { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--border); transition:background .15s; }
+  .corr-item:last-child { border-bottom:none; }
+  .corr-item:hover { background:var(--bg); }
+  .corr-unread { border-left:3px solid var(--red); }
+  .corr-read   { border-left:3px solid transparent; }
+  .corr-icon { flex-shrink:0; color:var(--text-muted); display:flex; }
+  .corr-date { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; min-width:90px; }
+  .corr-body { flex:1; }
+  .corr-title { font-size:13.5px; font-weight:600; color:var(--text); margin-bottom:2px; }
+  .corr-link { font-size:12px; color:var(--blue); text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+  .corr-link:hover { text-decoration:underline; }
+  .corr-badge { background:var(--green-bg); color:var(--green); font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; flex-shrink:0; }
+
+  /* ─── PAGINATION ─── */
+  .pagination { display:flex; justify-content:center; gap:3px; padding:18px; }
+  .page-btn { width:34px; height:34px; border-radius:7px; border:1px solid var(--border); background:white; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-muted); transition:all .2s; font-family:'Inter',sans-serif; display:flex; align-items:center; justify-content:center; }
+  .page-btn.active { background:var(--red); color:white; border-color:var(--red); }
+  .page-btn:hover:not(.active) { background:var(--red-light); color:var(--red); }
+
+  /* ─── SELF SERVICE ─── */
+  .service-row { display:flex; align-items:flex-start; gap:14px; padding:16px 18px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:10px; box-shadow:var(--shadow); }
+  .service-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .service-body h4 { font-size:13.5px; font-weight:700; color:var(--red); margin-bottom:4px; }
+  .service-body p { font-size:13px; color:var(--text-muted); line-height:1.55; }
+  .check-item { display:flex; align-items:center; gap:7px; font-size:13.5px; margin-bottom:8px; }
+  .check-item input { width:15px; height:15px; accent-color:var(--red); }
+  .check-item.sub { margin-left:24px; }
+
+  /* ─── DATE CELL ─── */
+  .date-cell { font-weight:600; font-size:13.5px; }
+  .date-sub { font-size:11px; color:var(--text-muted); margin-top:1px; }
+
+  /* ─── FOOTER ─── */
+  .site-footer { background:var(--surface); border-top:1px solid var(--border); padding:18px 32px; text-align:center; }
+  .site-footer a { color:var(--blue); font-size:12px; text-decoration:none; margin:0 10px; }
+  .site-footer p { font-size:11px; color:var(--text-muted); margin-top:5px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-svg"><svg width="34" height="34" viewBox="0 0 597 597" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="597" height="597" rx="80" fill="#DA002F"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M297.691 23.1755C272.666 27.6945 252.974 36.0786 227.568 53.0306C170.441 91.1488 115.064 159.561 97.427 213.804C92.8332 227.933 92.0311 232.536 92.0011 244.933C91.971 257.692 92.5556 260.633 97.3762 271.952C112.727 307.997 161.185 349.051 220.51 376.271C227.343 379.407 233.16 382.052 233.436 382.151C233.712 382.249 234.58 386.516 235.365 391.633C245.646 458.699 281.44 528.379 320.946 558.234C328.933 564.271 341.189 570.443 348.352 572.036C356.083 573.757 367.562 573.125 375.684 570.531C392.031 565.313 407.919 554.593 425.423 536.972C465.857 496.264 503.72 423.985 503.994 386.981C504.044 380.187 503.838 378.937 501.841 373.931C497.907 364.069 491.173 354.961 478.414 342.247C472.09 335.945 463.471 328.12 459.26 324.859C450.443 318.031 432.273 305.728 424.132 301.075C419.078 298.186 418.596 297.721 418.979 296.099C419.904 292.183 420.219 243.989 419.396 232.037C413.968 153.072 391.278 81.0365 360.762 45.8881C351.818 35.5855 340.062 28.0366 327.833 24.7412C323.642 23.612 319.723 23.2227 310.928 23.0617C304.631 22.9465 298.675 22.9973 297.691 23.1755ZM296.617 90.3652C312.375 93.6742 324.586 105.649 336.017 129.005C352.409 162.497 362.872 217.544 360.954 260.207L360.46 271.186L358.592 270.853C357.563 270.67 352.656 269.378 347.687 267.982C323.989 261.324 298.949 259.949 282.307 264.392C272.909 266.902 262.222 272.957 256.465 279.036C247.29 288.723 239.106 306.865 235.712 325.042C235.01 328.802 234.13 331.88 233.758 331.88C232.336 331.88 209.68 320.331 202.167 315.776C161.437 291.084 138.042 261.688 139.811 237.424C141.404 215.578 156.872 185.306 181.681 155.483C189.429 146.169 208.058 127.839 217.193 120.54C247.195 96.5709 275.306 85.8905 296.617 90.3652ZM349.925 319.014C349.925 320.838 343.832 331.598 341.125 334.555C336.921 339.147 330.623 343.035 324.006 345.126C320.905 346.106 317.88 346.907 317.283 346.907C315.917 346.907 316.31 345.442 319.543 338.487C324.005 328.887 331.778 322.647 342.914 319.73C349.042 318.124 349.925 318.035 349.925 319.014ZM425.064 336.366C451.017 349.365 470.388 365.52 478.029 380.541C482.392 389.118 481.761 399.476 475.824 416.693C466.563 443.554 446.98 474.212 426.593 493.763C414.067 505.777 402.804 512.58 391.606 514.896C384.051 516.458 377.746 515.506 370.393 511.691C363.25 507.985 351.254 495.923 344.276 485.432C330.84 465.231 319.686 436.765 314.672 409.875L313.67 404.501L328.824 404.765C340.606 404.969 345.708 404.756 351.739 403.811C368.773 401.139 380.958 395.413 390.03 385.815C398.605 376.744 406.326 360.113 411.831 338.857C412.927 334.625 414.016 331.165 414.252 331.165C414.488 331.165 419.354 333.506 425.064 336.366Z" fill="white"/>
+</svg>
+</div>
+    <div class="logo-wordmark">
+      <div class="logo-text">Solidaris</div>
+      <div class="logo-sub">e-Mut</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-switch">
+      <button class="lang-btn active">NL</button>
+      <button class="lang-btn">FR</button>
+    </div>
+    <button class="topbar-action"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M19.3399 14.4904L18.3399 12.8304C18.1299 12.4604 17.9399 11.7604 17.9399 11.3504V8.82039C17.9399 5.56039 15.2899 2.90039 12.0199 2.90039C8.74994 2.90039 6.09994 5.56039 6.09994 8.82039V11.3504C6.09994 11.7604 5.90994 12.4604 5.69994 12.8204L4.68994 14.4904C4.28994 15.1604 4.19994 15.9004 4.44994 16.5804C4.68994 17.2504 5.25994 17.7704 5.99994 18.0204C7.93994 18.6804 9.97994 19.0004 12.0199 19.0004C14.0599 19.0004 16.0999 18.6804 18.0399 18.0304C18.7399 17.8004 19.2799 17.2704 19.5399 16.5804C19.7999 15.8904 19.7299 15.1304 19.3399 14.4904Z" fill="currentColor"/>
+<path d="M14.25 3.32C13.56 3.05 12.81 2.9 12.02 2.9C11.24 2.9 10.49 3.04 9.80005 3.32C10.23 2.51 11.08 2 12.02 2C12.97 2 13.81 2.51 14.25 3.32Z" fill="currentColor"/>
+<path d="M14.8301 20.01C14.4101 21.17 13.3001 22 12.0001 22C11.2101 22 10.4301 21.68 9.88005 21.11C9.56005 20.81 9.32005 20.41 9.18005 20C9.31005 20.02 9.44005 20.03 9.58005 20.05C9.81005 20.08 10.0501 20.11 10.2901 20.13C10.8601 20.18 11.4401 20.21 12.0201 20.21C12.5901 20.21 13.1601 20.18 13.7201 20.13C13.9301 20.11 14.1401 20.1 14.3401 20.07C14.5001 20.05 14.6601 20.03 14.8301 20.01Z" fill="currentColor"/>
+</svg> Meldingen</button>
+    <button class="topbar-action"><div style="position:relative;display:flex"><span class="notif-count">9</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M17 20.5H7C4 20.5 2 19 2 15.5V8.5C2 5 4 3.5 7 3.5H17C20 3.5 22 5 22 8.5V15.5C22 19 20 20.5 17 20.5Z" fill="currentColor"/>
+<path d="M12 12.87C11.16 12.87 10.31 12.61 9.66003 12.08L6.53002 9.57997C6.21002 9.31997 6.15003 8.84997 6.41003 8.52997C6.67003 8.20997 7.14003 8.14997 7.46003 8.40997L10.59 10.91C11.35 11.52 12.64 11.52 13.4 10.91L16.53 8.40997C16.85 8.14997 17.33 8.19997 17.58 8.52997C17.84 8.84997 17.79 9.32997 17.46 9.57997L14.33 12.08C13.69 12.61 12.84 12.87 12 12.87Z" fill="currentColor"/>
+</svg></div> Correspondentie</button>
+    <button class="topbar-action"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M11.79 14.21L8.52 17.48C8.16 17.16 7.81 16.83 7.47 16.49C6.44 15.45 5.51 14.36 4.68 13.22C3.86 12.08 3.2 10.94 2.72 9.81C2.24 8.67 2 7.58 2 6.54C2 5.86 2.12 5.21 2.36 4.61C2.6 4 2.98 3.44 3.51 2.94C4.15 2.31 4.85 2 5.59 2C5.87 2 6.15 2.06 6.4 2.18C6.66 2.3 6.89 2.48 7.07 2.74L9.39 6.01C9.57 6.26 9.7 6.49 9.79 6.71C9.88 6.92 9.93 7.13 9.93 7.32C9.93 7.56 9.86 7.8 9.72 8.03C9.59 8.26 9.4 8.5 9.16 8.74L8.4 9.53C8.29 9.64 8.24 9.77 8.24 9.93C8.24 10.01 8.25 10.08 8.27 10.16C8.3 10.24 8.33 10.3 8.35 10.36C8.53 10.69 8.84 11.12 9.28 11.64C9.73 12.16 10.21 12.69 10.73 13.22C11.09 13.57 11.44 13.91 11.79 14.21Z" fill="currentColor"/>
+<path d="M21.97 18.33C21.97 18.61 21.92 18.9 21.82 19.18C21.79 19.26 21.76 19.34 21.72 19.42C21.55 19.78 21.33 20.12 21.04 20.44C20.55 20.98 20.01 21.37 19.4 21.62C19.39 21.62 19.38 21.63 19.37 21.63C18.78 21.87 18.14 22 17.45 22C16.43 22 15.34 21.76 14.19 21.27C13.04 20.78 11.89 20.12 10.75 19.29C10.36 19 9.96998 18.71 9.59998 18.4L12.87 15.13C13.15 15.34 13.4 15.5 13.61 15.61C13.66 15.63 13.72 15.66 13.79 15.69C13.87 15.72 13.95 15.73 14.04 15.73C14.21 15.73 14.34 15.67 14.45 15.56L15.21 14.81C15.46 14.56 15.7 14.37 15.93 14.25C16.16 14.11 16.39 14.04 16.64 14.04C16.83 14.04 17.03 14.08 17.25 14.17C17.47 14.26 17.7 14.39 17.95 14.56L21.26 16.91C21.52 17.09 21.7 17.3 21.81 17.55C21.91 17.8 21.97 18.05 21.97 18.33Z" fill="currentColor"/>
+</svg> Contact</button>
+    <button class="topbar-action"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M2 12.8804V11.1204C2 10.0804 2.85 9.22043 3.9 9.22043C5.71 9.22043 6.45 7.94042 5.54 6.37042C5.02 5.47042 5.33 4.30042 6.24 3.78042L7.97 2.79042C8.76 2.32042 9.78 2.60042 10.25 3.39042L10.36 3.58042C11.26 5.15042 12.74 5.15042 13.65 3.58042L13.76 3.39042C14.23 2.60042 15.25 2.32042 16.04 2.79042L17.77 3.78042C18.68 4.30042 18.99 5.47042 18.47 6.37042C17.56 7.94042 18.3 9.22043 20.11 9.22043C21.15 9.22043 22.01 10.0704 22.01 11.1204V12.8804C22.01 13.9204 21.16 14.7804 20.11 14.7804C18.3 14.7804 17.56 16.0604 18.47 17.6304C18.99 18.5404 18.68 19.7004 17.77 20.2204L16.04 21.2104C15.25 21.6804 14.23 21.4004 13.76 20.6104L13.65 20.4204C12.75 18.8504 11.27 18.8504 10.36 20.4204L10.25 20.6104C9.78 21.4004 8.76 21.6804 7.97 21.2104L6.24 20.2204C5.33 19.7004 5.02 18.5304 5.54 17.6304C6.45 16.0604 5.71 14.7804 3.9 14.7804C2.85 14.7804 2 13.9204 2 12.8804Z" fill="currentColor"/>
+<path d="M12 15.25C13.7949 15.25 15.25 13.7949 15.25 12C15.25 10.2051 13.7949 8.75 12 8.75C10.2051 8.75 8.75 10.2051 8.75 12C8.75 13.7949 10.2051 15.25 12 15.25Z" fill="currentColor"/>
+</svg> Instellingen</button>
+    <button class="topbar-action"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M9 7.2V16.79C9 20 11 22 14.2 22H16.79C19.99 22 21.99 20 21.99 16.8V7.2C22 4 20 2 16.8 2H14.2C11 2 9 4 9 7.2Z" fill="currentColor"/>
+<path d="M5.56994 8.11953L2.21994 11.4695C1.92994 11.7595 1.92994 12.2395 2.21994 12.5295L5.56994 15.8795C5.85994 16.1695 6.33994 16.1695 6.62994 15.8795C6.91994 15.5895 6.91994 15.1095 6.62994 14.8195L4.55994 12.7495H15.2499C15.6599 12.7495 15.9999 12.4095 15.9999 11.9995C15.9999 11.5895 15.6599 11.2495 15.2499 11.2495H4.55994L6.62994 9.17953C6.77994 9.02953 6.84994 8.83953 6.84994 8.64953C6.84994 8.45953 6.77994 8.25953 6.62994 8.11953C6.33994 7.81953 5.86994 7.81953 5.56994 8.11953Z" fill="currentColor"/>
+</svg> Afmelden</button>
+    <button class="user-pill">
+      <div class="user-avatar">SJ</div>
+      <span class="user-name">Sophie Janssen</span>
+    </button>
+  </div>
+</header>
+
+<!-- ─── MAIN NAV ─── -->
+<nav class="main-nav">
+  <button class="main-nav-item active" onclick="switchTab('betalingen',this)">Betalingen</button>
+  <button class="main-nav-item" onclick="switchTab('uitkeringen',this)">Uitkeringen</button>
+  <button class="main-nav-item" onclick="switchTab('ziekenfonds',this)">Ziekenfondsdossier</button>
+  <button class="main-nav-item" onclick="switchTab('selfservice',this)">Self service</button>
+  <button class="main-nav-item" onclick="switchTab('mijngegevens',this)">Mijn gegevens</button>
+  <button class="main-nav-item" onclick="switchTab('berichten',this)">Berichten</button>
+</nav>
+<div class="sub-nav" id="subNav"></div>
+
+<!-- ══════════════ BETALINGEN ══════════════ -->
+<div class="page active" id="page-betalingen"><main class="main">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dcfce7;color:var(--green)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M18.8101 6.25047H20.1701C19.9801 5.98047 19.7801 5.73047 19.5701 5.48047L18.8101 6.25047Z" fill="currentColor"/>
+<path opacity="0.4" d="M18.52 4.42031C18.27 4.21031 18.02 4.01031 17.75 3.82031V5.18031L18.52 4.42031Z" fill="currentColor"/>
+<path opacity="0.4" d="M17 7.75C16.9 7.75 16.81 7.73 16.71 7.69C16.53 7.61 16.38 7.47 16.3 7.28C16.26 7.19 16.24 7.09 16.24 6.99V2.99C16.24 2.98 16.25 2.97 16.25 2.95C14.96 2.35 13.52 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 10.48 21.65 9.04 21.04 7.74C21.03 7.74 21.02 7.75 21 7.75H17Z" fill="currentColor"/>
+<path d="M19.58 5.48043L22.53 2.53043C22.82 2.24043 22.82 1.76043 22.53 1.47043C22.24 1.18043 21.76 1.18043 21.47 1.47043L18.52 4.42043C18.9 4.75043 19.25 5.11043 19.58 5.48043Z" fill="currentColor"/>
+<path d="M17.75 3C17.75 2.59 17.41 2.25 17 2.25C16.6 2.25 16.28 2.57 16.26 2.96C16.78 3.21 17.28 3.49 17.75 3.82V3Z" fill="currentColor"/>
+<path d="M21.7499 7C21.7499 6.59 21.4099 6.25 20.9999 6.25H20.1699C20.4999 6.72 20.7899 7.22 21.0299 7.74C21.4299 7.72 21.7499 7.4 21.7499 7Z" fill="currentColor"/>
+<path d="M13.75 11.82L12.75 11.47V9.25H12.83C13.34 9.25 13.75 9.7 13.75 10.25C13.75 10.66 14.09 11 14.5 11C14.91 11 15.25 10.66 15.25 10.25C15.25 8.87 14.17 7.75 12.83 7.75H12.75V7.5C12.75 7.09 12.41 6.75 12 6.75C11.59 6.75 11.25 7.09 11.25 7.5V7.75H10.95C9.74001 7.75 8.75 8.77 8.75 10.03C8.75 11.49 9.6 11.96 10.25 12.19L11.25 12.54V14.76H11.17C10.66 14.76 10.25 14.31 10.25 13.76C10.25 13.35 9.91 13.01 9.5 13.01C9.09 13.01 8.75 13.35 8.75 13.76C8.75 15.14 9.83001 16.26 11.17 16.26H11.25V16.51C11.25 16.92 11.59 17.26 12 17.26C12.41 17.26 12.75 16.92 12.75 16.51V16.26H13.05C14.26 16.26 15.25 15.24 15.25 13.98C15.25 12.51 14.4 12.04 13.75 11.82ZM10.74 10.76C10.4 10.64 10.25 10.57 10.25 10.02C10.25 9.59 10.57 9.24 10.95 9.24H11.25V10.93L10.74 10.76ZM13.05 14.75H12.75V13.06L13.26 13.24C13.6 13.36 13.75 13.43 13.75 13.98C13.75 14.4 13.43 14.75 13.05 14.75Z" fill="currentColor"/>
+</svg></div>
+      <div class="stat-label">Ontvangen terugbetalingen</div>
+      <div class="stat-amount" style="color:var(--green)">€ 113,47</div>
+      <div class="stat-meta">2 betalingen in 2026</div>
+      <div class="stat-bar" style="background:var(--green)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fee2e2;color:var(--red)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M21.25 22H2.75C2.34 22 2 21.66 2 21.25C2 20.84 2.34 20.5 2.75 20.5H21.25C21.66 20.5 22 20.84 22 21.25C22 21.66 21.66 22 21.25 22Z" fill="currentColor"/>
+<path opacity="0.4" d="M20.5899 13.6997L13.3599 20.9297C11.9399 22.3497 9.64988 22.3497 8.23988 20.9397L3.62988 16.3297L15.9899 3.96973L20.5999 8.57973C22.0099 9.98973 22.0099 12.2797 20.5899 13.6997Z" fill="currentColor"/>
+<path d="M15.9901 3.97016L3.62006 16.3302L2.71006 15.4202C1.30006 14.0102 1.30006 11.7202 2.72006 10.3002L9.95006 3.07016C11.3701 1.65016 13.6601 1.65016 15.0701 3.06016L15.9901 3.97016Z" fill="currentColor"/>
+<path d="M12.8901 17.5999L11.5401 18.9499C11.2601 19.2299 10.8101 19.2299 10.5301 18.9499C10.2501 18.6699 10.2501 18.2199 10.5301 17.9399L11.8801 16.5899C12.1601 16.3099 12.6101 16.3099 12.8901 16.5899C13.1701 16.8699 13.1701 17.3199 12.8901 17.5999Z" fill="currentColor"/>
+<path d="M17.2701 13.22L14.5801 15.91C14.3001 16.19 13.8501 16.19 13.5701 15.91C13.2901 15.63 13.2901 15.18 13.5701 14.9L16.2601 12.21C16.5401 11.93 16.9901 11.93 17.2701 12.21C17.5401 12.49 17.5401 12.94 17.2701 13.22Z" fill="currentColor"/>
+</svg></div>
+      <div class="stat-label">Uitgevoerde betalingen</div>
+      <div class="stat-amount" style="color:var(--red)">€ 28,80</div>
+      <div class="stat-meta">1 betaling in 2026</div>
+      <div class="stat-bar" style="background:var(--red)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dcfce7;color:var(--green)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M12 19.75C7.73 19.75 4.25 16.27 4.25 12C4.25 11.59 4.59 11.25 5 11.25C5.41 11.25 5.75 11.59 5.75 12C5.75 15.45 8.55 18.25 12 18.25C15.45 18.25 18.25 15.45 18.25 12C18.25 8.55 15.45 5.75 12 5.75C11.59 5.75 11.25 5.41 11.25 5C11.25 4.59 11.59 4.25 12 4.25C16.27 4.25 19.75 7.73 19.75 12C19.75 16.27 16.27 19.75 12 19.75Z" fill="currentColor"/>
+<path d="M12 16.75C11.59 16.75 11.25 16.41 11.25 16C11.25 15.59 11.59 15.25 12 15.25C13.79 15.25 15.25 13.79 15.25 12C15.25 10.21 13.79 8.75 12 8.75C11.59 8.75 11.25 8.41 11.25 8C11.25 7.59 11.59 7.25 12 7.25C14.62 7.25 16.75 9.38 16.75 12C16.75 14.62 14.62 16.75 12 16.75Z" fill="currentColor"/>
+</svg></div>
+      <div class="stat-label">Netto saldo 2026</div>
+      <div class="stat-amount" style="color:var(--green)">+ € 84,67</div>
+      <div class="stat-meta">In uw voordeel</div>
+      <div class="stat-bar" style="background:var(--green)"></div>
+    </div>
+  </div>
+  <div class="filters-card">
+    <span class="filter-label">Jaar:</span>
+    <div class="year-tabs">
+      <button class="year-tab active">2026</button>
+      <button class="year-tab">2025</button>
+      <button class="year-tab">2024</button>
+    </div>
+    <label class="checkbox-filter"><input type="checkbox"> Alle betalingen van het boekje</label>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">3 transacties</span>
+      <div class="table-actions">
+        <button class="btn btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> CSV</button>
+        <button class="btn btn-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> PDF downloaden</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="td-check"><input type="checkbox"></th>
+        <th>Verwerkingsdatum</th><th>Onderwerp</th><th>Bedrag</th><th></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="td-check"><input type="checkbox" onclick="event.stopPropagation()"></td>
+          <td><div class="date-cell">17 feb. 2026</div><div class="date-sub">Maandag</div></td>
+          <td><span class="badge badge-green"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M18.8101 6.25047H20.1701C19.9801 5.98047 19.7801 5.73047 19.5701 5.48047L18.8101 6.25047Z" fill="currentColor"/>
+<path opacity="0.4" d="M18.52 4.42031C18.27 4.21031 18.02 4.01031 17.75 3.82031V5.18031L18.52 4.42031Z" fill="currentColor"/>
+<path opacity="0.4" d="M17 7.75C16.9 7.75 16.81 7.73 16.71 7.69C16.53 7.61 16.38 7.47 16.3 7.28C16.26 7.19 16.24 7.09 16.24 6.99V2.99C16.24 2.98 16.25 2.97 16.25 2.95C14.96 2.35 13.52 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 10.48 21.65 9.04 21.04 7.74C21.03 7.74 21.02 7.75 21 7.75H17Z" fill="currentColor"/>
+<path d="M19.58 5.48043L22.53 2.53043C22.82 2.24043 22.82 1.76043 22.53 1.47043C22.24 1.18043 21.76 1.18043 21.47 1.47043L18.52 4.42043C18.9 4.75043 19.25 5.11043 19.58 5.48043Z" fill="currentColor"/>
+<path d="M17.75 3C17.75 2.59 17.41 2.25 17 2.25C16.6 2.25 16.28 2.57 16.26 2.96C16.78 3.21 17.28 3.49 17.75 3.82V3Z" fill="currentColor"/>
+<path d="M21.7499 7C21.7499 6.59 21.4099 6.25 20.9999 6.25H20.1699C20.4999 6.72 20.7899 7.22 21.0299 7.74C21.4299 7.72 21.7499 7.4 21.7499 7Z" fill="currentColor"/>
+<path d="M13.75 11.82L12.75 11.47V9.25H12.83C13.34 9.25 13.75 9.7 13.75 10.25C13.75 10.66 14.09 11 14.5 11C14.91 11 15.25 10.66 15.25 10.25C15.25 8.87 14.17 7.75 12.83 7.75H12.75V7.5C12.75 7.09 12.41 6.75 12 6.75C11.59 6.75 11.25 7.09 11.25 7.5V7.75H10.95C9.74001 7.75 8.75 8.77 8.75 10.03C8.75 11.49 9.6 11.96 10.25 12.19L11.25 12.54V14.76H11.17C10.66 14.76 10.25 14.31 10.25 13.76C10.25 13.35 9.91 13.01 9.5 13.01C9.09 13.01 8.75 13.35 8.75 13.76C8.75 15.14 9.83001 16.26 11.17 16.26H11.25V16.51C11.25 16.92 11.59 17.26 12 17.26C12.41 17.26 12.75 16.92 12.75 16.51V16.26H13.05C14.26 16.26 15.25 15.24 15.25 13.98C15.25 12.51 14.4 12.04 13.75 11.82ZM10.74 10.76C10.4 10.64 10.25 10.57 10.25 10.02C10.25 9.59 10.57 9.24 10.95 9.24H11.25V10.93L10.74 10.76ZM13.05 14.75H12.75V13.06L13.26 13.24C13.6 13.36 13.75 13.43 13.75 13.98C13.75 14.4 13.43 14.75 13.05 14.75Z" fill="currentColor"/>
+</svg> Terugbetaling</span></td>
+          <td><span class="amt-pos">+ € 22,73</span></td>
+          <td><button class="expand-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16L7 11H10V4H14V11H17L12 16Z" fill="currentColor"/><path d="M5 20H19V18H5V20Z" fill="currentColor"/></svg></button></td>
+        </tr>
+        <tr>
+          <td class="td-check"><input type="checkbox" onclick="event.stopPropagation()"></td>
+          <td><div class="date-cell">25 jan. 2026</div><div class="date-sub">Zondag</div></td>
+          <td><span class="badge badge-blue"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg> E-attest</span></td>
+          <td><span class="amt-pos">+ € 90,74</span></td>
+          <td><button class="expand-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16L7 11H10V4H14V11H17L12 16Z" fill="currentColor"/><path d="M5 20H19V18H5V20Z" fill="currentColor"/></svg></button></td>
+        </tr>
+        <tr>
+          <td class="td-check"><input type="checkbox" onclick="event.stopPropagation()"></td>
+          <td><div class="date-cell">21 jan. 2026</div><div class="date-sub">Woensdag</div></td>
+          <td><span class="badge badge-orange"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M21.25 22H2.75C2.34 22 2 21.66 2 21.25C2 20.84 2.34 20.5 2.75 20.5H21.25C21.66 20.5 22 20.84 22 21.25C22 21.66 21.66 22 21.25 22Z" fill="currentColor"/>
+<path opacity="0.4" d="M20.5899 13.6997L13.3599 20.9297C11.9399 22.3497 9.64988 22.3497 8.23988 20.9397L3.62988 16.3297L15.9899 3.96973L20.5999 8.57973C22.0099 9.98973 22.0099 12.2797 20.5899 13.6997Z" fill="currentColor"/>
+<path d="M15.9901 3.97016L3.62006 16.3302L2.71006 15.4202C1.30006 14.0102 1.30006 11.7202 2.72006 10.3002L9.95006 3.07016C11.3701 1.65016 13.6601 1.65016 15.0701 3.06016L15.9901 3.97016Z" fill="currentColor"/>
+<path d="M12.8901 17.5999L11.5401 18.9499C11.2601 19.2299 10.8101 19.2299 10.5301 18.9499C10.2501 18.6699 10.2501 18.2199 10.5301 17.9399L11.8801 16.5899C12.1601 16.3099 12.6101 16.3099 12.8901 16.5899C13.1701 16.8699 13.1701 17.3199 12.8901 17.5999Z" fill="currentColor"/>
+<path d="M17.2701 13.22L14.5801 15.91C14.3001 16.19 13.8501 16.19 13.5701 15.91C13.2901 15.63 13.2901 15.18 13.5701 14.9L16.2601 12.21C16.5401 11.93 16.9901 11.93 17.2701 12.21C17.5401 12.49 17.5401 12.94 17.2701 13.22Z" fill="currentColor"/>
+</svg> Betaling</span></td>
+          <td><span class="amt-neg">− € 28,80</span></td>
+          <td><button class="expand-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16L7 11H10V4H14V11H17L12 16Z" fill="currentColor"/><path d="M5 20H19V18H5V20Z" fill="currentColor"/></svg></button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span class="footer-info">0 transactie(s) geselecteerd</span>
+      <div class="per-page">Resultaten per pagina <select><option>10</option><option>25</option><option>50</option></select></div>
+    </div>
+  </div>
+  <div class="section-heading">Betalingen tussen zorgverlener en Solidaris</div>
+  <div class="info-banner"><span class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M12 13.75C12.41 13.75 12.75 13.41 12.75 13V8C12.75 7.59 12.41 7.25 12 7.25C11.59 7.25 11.25 7.59 11.25 8V13C11.25 13.41 11.59 13.75 12 13.75Z" fill="currentColor"/>
+<path d="M12.92 15.6199C12.87 15.4999 12.8 15.3899 12.71 15.2899C12.61 15.1999 12.5 15.1299 12.38 15.0799C12.14 14.9799 11.86 14.9799 11.62 15.0799C11.5 15.1299 11.39 15.1999 11.29 15.2899C11.2 15.3899 11.13 15.4999 11.08 15.6199C11.03 15.7399 11 15.8699 11 15.9999C11 16.1299 11.03 16.2599 11.08 16.3799C11.13 16.5099 11.2 16.6099 11.29 16.7099C11.39 16.7999 11.5 16.8699 11.62 16.9199C11.74 16.9699 11.87 16.9999 12 16.9999C12.13 16.9999 12.26 16.9699 12.38 16.9199C12.5 16.8699 12.61 16.7999 12.71 16.7099C12.8 16.6099 12.87 16.5099 12.92 16.3799C12.97 16.2599 13 16.1299 13 15.9999C13 15.8699 12.97 15.7399 12.92 15.6199Z" fill="currentColor"/>
+</svg></span>Een «betaling aan de zorgverlener» is een betaling die uw zorgverlener rechtstreeks aan uw ziekenfonds factureert. Deze bedragen worden vereffend zonder uw tussenkomst.</div>
+</main></div>
+
+<!-- ══════════════ UITKERINGEN ══════════════ -->
+<div class="page" id="page-uitkeringen"><main class="main">
+  <h1 class="page-title" style="text-align:center;margin-bottom:24px">Arbeidsongeschiktheid</h1>
+  <div class="info-banner"><span class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M12 13.75C12.41 13.75 12.75 13.41 12.75 13V8C12.75 7.59 12.41 7.25 12 7.25C11.59 7.25 11.25 7.59 11.25 8V13C11.25 13.41 11.59 13.75 12 13.75Z" fill="currentColor"/>
+<path d="M12.92 15.6199C12.87 15.4999 12.8 15.3899 12.71 15.2899C12.61 15.1999 12.5 15.1299 12.38 15.0799C12.14 14.9799 11.86 14.9799 11.62 15.0799C11.5 15.1299 11.39 15.1999 11.29 15.2899C11.2 15.3899 11.13 15.4999 11.08 15.6199C11.03 15.7399 11 15.8699 11 15.9999C11 16.1299 11.03 16.2599 11.08 16.3799C11.13 16.5099 11.2 16.6099 11.29 16.7099C11.39 16.7999 11.5 16.8699 11.62 16.9199C11.74 16.9699 11.87 16.9999 12 16.9999C12.13 16.9999 12.26 16.9699 12.38 16.9199C12.5 16.8699 12.61 16.7999 12.71 16.7099C12.8 16.6099 12.87 16.5099 12.92 16.3799C12.97 16.2599 13 16.1299 13 15.9999C13 15.8699 12.97 15.7399 12.92 15.6199Z" fill="currentColor"/>
+</svg></span>Hier vind je een overzicht van je periodes van arbeidsongeschiktheid. Klik op een lijn om meer details te zien. Let op: je kan enkel details zien van periodes die niet meer dan 3 jaar geleden zijn begonnen.</div>
+  <div class="table-card">
+    <table>
+      <thead><tr>
+        <th>Reden arbeidsongeschiktheid</th><th>Begin</th><th>Einde</th><th>Status</th><th>Certificaatnummer</th><th></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Ziekte</strong></td>
+          <td>04/07/2025</td><td>17/08/2025</td>
+          <td><span class="badge badge-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M10.58 15.5796C10.38 15.5796 10.19 15.4996 10.05 15.3596L7.22 12.5296C6.93 12.2396 6.93 11.7596 7.22 11.4696C7.51 11.1796 7.99 11.1796 8.28 11.4696L10.58 13.7696L15.72 8.62961C16.01 8.33961 16.49 8.33961 16.78 8.62961C17.07 8.91961 17.07 9.39961 16.78 9.68961L11.11 15.3596C10.97 15.4996 10.78 15.5796 10.58 15.5796Z" fill="currentColor"/>
+</svg> Aanvaard</span></td>
+          <td>25/0071492</td>
+          <td><button class="expand-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16L7 11H10V4H14V11H17L12 16Z" fill="currentColor"/><path d="M5 20H19V18H5V20Z" fill="currentColor"/></svg></button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main></div>
+
+<!-- ══════════════ ZIEKENFONDSDOSSIER ══════════════ -->
+<div class="page" id="page-ziekenfonds"><main class="main">
+  <h1 class="page-title">Lidmaatschap en rechten</h1>
+  <div class="section-heading">Lidmaatschap</div>
+  <div class="card">
+    <div class="data-row"><span class="data-key">Rijksregisternummer</span><span class="data-val">86042956701</span></div>
+    <div class="data-row"><span class="data-key">Naam</span><span class="data-val">Janssen</span></div>
+    <div class="data-row"><span class="data-key">Voornaam</span><span class="data-val">Sophie</span></div>
+    <div class="data-row"><span class="data-key">Ingeschreven als</span><span class="data-val">Titularis</span></div>
+    <div class="data-row"><span class="data-key">Personen ten laste</span><span class="data-val" style="color:var(--text-muted)">Je hebt geen personen ten laste</span></div>
+  </div>
+  <div class="section-heading">Rechten</div>
+  <div class="card">
+    <div class="data-row"><span class="data-key">Ledenbijdrage</span><span class="data-val">Je bent in orde met je ledenbijdrage tot 31/12/2025</span></div>
+    <div class="data-row"><span class="data-key">Hoedanigheid</span><span class="data-val">Loontrekkende en gelijkgestelden</span></div>
+    <div class="data-row"><span class="data-key">Verhoogde tegemoetkoming?</span><span class="data-val">Nee, je hebt enkel recht op het gewone terugbetalingstarief.<br><a href="#" class="data-link">Meer info over de verhoogde tegemoetkoming</a></span></div>
+    <div class="data-row"><span class="data-key">Code gerechtigde op je roze klevers</span><span class="data-val">110/110</span></div>
+  </div>
+  <div class="section-heading">GMD (globaal medisch dossier)</div>
+  <div class="card">
+    <div class="success-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M10.58 15.5796C10.38 15.5796 10.19 15.4996 10.05 15.3596L7.22 12.5296C6.93 12.2396 6.93 11.7596 7.22 11.4696C7.51 11.1796 7.99 11.1796 8.28 11.4696L10.58 13.7696L15.72 8.62961C16.01 8.33961 16.49 8.33961 16.78 8.62961C17.07 8.91961 17.07 9.39961 16.78 9.68961L11.11 15.3596C10.97 15.4996 10.78 15.5796 10.58 15.5796Z" fill="currentColor"/>
+</svg> Je beschikt over een GMD bij je huisarts.</div>
+    <div class="data-row"><span class="data-key">Huisarts</span><span class="data-val">Pieters Luc</span></div>
+    <div class="data-row"><span class="data-key">RIZIV nr. van je huisarts</span><span class="data-val">18472936105</span></div>
+    <div class="data-row"><span class="data-key">Vervaldatum</span><span class="data-val">31/12/2028</span></div>
+    <div class="data-row"><span class="data-key">Hogere terugbetaling voor</span><span class="data-val">Consultatie</span></div>
+    <br><a href="#" class="data-link">Meer info over het GMD (globaal medisch dossier)</a>
+  </div>
+  <div class="section-heading">Mondzorgtraject</div>
+  <div class="card">
+    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.7;margin-bottom:10px">Ging je in 2024 naar de tandarts voor een jaarlijkse controle? Je hebt recht op het laagste tarief. Ging je vorig jaar niet? Dan betaal je nu een hoger tarief.</p>
+    <a href="#" class="data-link">Meer info over het mondzorgtraject</a>
+  </div>
+  <div class="section-heading">Online gezondheidsdossier</div>
+  <div class="card">
+    <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px">Bekijk via deze links je persoonlijke medische info die beschikbaar is in MyHealthViewer:</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg> Mijn overzicht</a>
+      <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg> Mijn medicatie</a>
+      <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg> Mijn vaccinaties</a>
+      <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg> Mijn documenten</a>
+      <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 2C9.38 2 7.25 4.13 7.25 6.75C7.25 9.32 9.26 11.4 11.88 11.49C11.96 11.48 12.04 11.48 12.1 11.49C12.12 11.49 12.13 11.49 12.15 11.49C12.16 11.49 12.16 11.49 12.17 11.49C14.73 11.4 16.74 9.32 16.75 6.75C16.75 4.13 14.62 2 12 2Z" fill="currentColor"/>
+<path d="M17.08 14.1499C14.29 12.2899 9.73996 12.2899 6.92996 14.1499C5.65996 14.9999 4.95996 16.1499 4.95996 17.3799C4.95996 18.6099 5.65996 19.7499 6.91996 20.5899C8.31996 21.5299 10.16 21.9999 12 21.9999C13.84 21.9999 15.68 21.5299 17.08 20.5899C18.34 19.7399 19.04 18.5999 19.04 17.3599C19.03 16.1299 18.34 14.9899 17.08 14.1499Z" fill="currentColor"/>
+</svg> Mijn profiel</a>
+    </div>
+  </div>
+</main></div>
+
+<!-- ══════════════ SELF SERVICE ══════════════ -->
+<div class="page" id="page-selfservice"><main class="main">
+  <h1 class="page-title">Documenten</h1>
+  <div class="section-heading">Roze klevers</div>
+  <div class="card">
+    <p style="font-size:13.5px;font-weight:600;margin-bottom:10px">Kies voor welke persoon of personen je klevers wil bestellen.</p>
+    <label class="check-item"><input type="checkbox" checked> Alle personen op mijn lidboekje</label>
+    <label class="check-item sub"><input type="checkbox" checked> Sophie Janssen</label>
+    <br><button class="btn btn-primary" style="margin-top:6px">Bestellen</button>
+  </div>
+  <div class="section-heading">Reisdocumenten</div>
+  <div class="service-row">
+    <div class="service-icon" style="background:var(--blue-bg);color:var(--blue)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M10.96 2.05959L5.46005 4.11959C4.41005 4.51959 3.55005 5.75959 3.55005 6.88959V14.9896C3.55005 15.7996 4.08005 16.8696 4.73005 17.3496L10.23 21.4596C11.2 22.1896 12.79 22.1896 13.76 21.4596L19.26 17.3496C19.91 16.8596 20.4401 15.7996 20.4401 14.9896V6.88959C20.4401 5.76959 19.58 4.51959 18.53 4.12959L13.03 2.06959C12.47 1.84959 11.53 1.84959 10.96 2.05959Z" fill="currentColor"/>
+<path d="M10.66 14.2301C10.47 14.2301 10.28 14.1601 10.13 14.0101L8.51999 12.4001C8.22999 12.1101 8.22999 11.6301 8.51999 11.3401C8.80999 11.0501 9.28999 11.0501 9.57999 11.3401L10.66 12.4201L14.43 8.65012C14.72 8.36012 15.2 8.36012 15.49 8.65012C15.78 8.94012 15.78 9.42012 15.49 9.71012L11.19 14.0101C11.04 14.1601 10.85 14.2301 10.66 14.2301Z" fill="currentColor"/>
+</svg></div>
+    <div class="service-body">
+      <h4>Europese ziekteverzekeringskaart (EZVK)</h4>
+      <p>Voor een verblijf in een land van de EU, Zwitserland, Noorwegen, IJsland, Liechtenstein, het Verenigd Koninkrijk of Australië heb je alleen een EZVK nodig.</p>
+      <a href="#" class="data-link" style="margin-top:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M16.03 11.4704L13.03 8.47043C12.74 8.18043 12.26 8.18043 11.97 8.47043C11.68 8.76043 11.68 9.24043 11.97 9.53043L13.69 11.2504H8.5C8.09 11.2504 7.75 11.5904 7.75 12.0004C7.75 12.4104 8.09 12.7504 8.5 12.7504H13.69L11.97 14.4704C11.68 14.7604 11.68 15.2404 11.97 15.5304C12.12 15.6804 12.31 15.7504 12.5 15.7504C12.69 15.7504 12.88 15.6804 13.03 15.5304L16.03 12.5304C16.32 12.2404 16.32 11.7604 16.03 11.4704Z" fill="currentColor"/>
+</svg> Je EZVK kan je ook digitaal gebruiken</a>
+    </div>
+  </div>
+  <div class="card">
+    <h4 style="font-size:13.5px;font-weight:700;color:var(--red);margin-bottom:7px">Documenten en attesten voor bepaalde landen</h4>
+    <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:8px">Voor Albanië, Algerije, Bosnië-Herzegovina, Marokko, Montenegro, Servië, Tunesië of Turkije gebruik je een speciaal reisdocument.</p>
+    <a href="#" class="data-link">Bestel ze 3 weken voor je vertrek via onze website</a>
+  </div>
+  <div class="section-heading">Briefomslagen</div>
+  <div class="info-banner"><span class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M12 13.75C12.41 13.75 12.75 13.41 12.75 13V8C12.75 7.59 12.41 7.25 12 7.25C11.59 7.25 11.25 7.59 11.25 8V13C11.25 13.41 11.59 13.75 12 13.75Z" fill="currentColor"/>
+<path d="M12.92 15.6199C12.87 15.4999 12.8 15.3899 12.71 15.2899C12.61 15.1999 12.5 15.1299 12.38 15.0799C12.14 14.9799 11.86 14.9799 11.62 15.0799C11.5 15.1299 11.39 15.1999 11.29 15.2899C11.2 15.3899 11.13 15.4999 11.08 15.6199C11.03 15.7399 11 15.8699 11 15.9999C11 16.1299 11.03 16.2599 11.08 16.3799C11.13 16.5099 11.2 16.6099 11.29 16.7099C11.39 16.7999 11.5 16.8699 11.62 16.9199C11.74 16.9699 11.87 16.9999 12 16.9999C12.13 16.9999 12.26 16.9699 12.38 16.9199C12.5 16.8699 12.61 16.7999 12.71 16.7099C12.8 16.6099 12.87 16.5099 12.92 16.3799C12.97 16.2599 13 16.1299 13 15.9999C13 15.8699 12.97 15.7399 12.92 15.6199Z" fill="currentColor"/>
+</svg></span>Om je documenten aan ons te bezorgen hoef je niet langer briefomslagen te gebruiken. <a href="#" class="data-link">Lees meer</a>.</div>
+  <div class="section-heading">Getuigschrift van arbeidsongeschiktheid</div>
+  <div class="card">
+    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.7;margin-bottom:10px">Als je arbeidsongeschikt bent, moet je je ziekenfonds tijdig verwittigen. Laat het getuigschrift invullen door je dokter en bezorg het aan de adviserend geneesheer.</p>
+    <a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Download een blanco getuigschrift en lees alle info</a>
+  </div>
+</main></div>
+
+<!-- ══════════════ MIJN GEGEVENS ══════════════ -->
+<div class="page" id="page-mijngegevens"><main class="main">
+  <h1 class="page-title">Contactgegevens</h1>
+  <div class="section-heading">Adres</div>
+  <div class="card">
+    <div class="info-banner" style="margin-bottom:14px"><span class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="currentColor"/>
+<path d="M12 13.75C12.41 13.75 12.75 13.41 12.75 13V8C12.75 7.59 12.41 7.25 12 7.25C11.59 7.25 11.25 7.59 11.25 8V13C11.25 13.41 11.59 13.75 12 13.75Z" fill="currentColor"/>
+<path d="M12.92 15.6199C12.87 15.4999 12.8 15.3899 12.71 15.2899C12.61 15.1999 12.5 15.1299 12.38 15.0799C12.14 14.9799 11.86 14.9799 11.62 15.0799C11.5 15.1299 11.39 15.1999 11.29 15.2899C11.2 15.3899 11.13 15.4999 11.08 15.6199C11.03 15.7399 11 15.8699 11 15.9999C11 16.1299 11.03 16.2599 11.08 16.3799C11.13 16.5099 11.2 16.6099 11.29 16.7099C11.39 16.7999 11.5 16.8699 11.62 16.9199C11.74 16.9699 11.87 16.9999 12 16.9999C12.13 16.9999 12.26 16.9699 12.38 16.9199C12.5 16.8699 12.61 16.7999 12.71 16.7099C12.8 16.6099 12.87 16.5099 12.92 16.3799C12.97 16.2599 13 16.1299 13 15.9999C13 15.8699 12.97 15.7399 12.92 15.6199Z" fill="currentColor"/>
+</svg></span><div>Je hoeft een adreswijziging niet door te geven, tenzij je verhuist naar een andere provincie of naar het buitenland.<br><a href="#" class="data-link">Meer info over wat te doen bij verhuizen</a></div></div>
+    <div class="data-row"><span class="data-key">Officieel adres</span><span class="data-val">Kerkstraat 12<br>2000 Antwerpen</span></div>
+    <div class="data-row"><span class="data-key">Postadres</span><span class="data-val" style="color:var(--text-muted)">Identiek aan je officieel adres</span></div>
+  </div>
+  <div class="section-heading">Contactgegevens</div>
+  <div class="card">
+    <div class="data-row"><span class="data-key">E-mailadres</span><span class="data-val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__">s.janssen@gmail.com</a></span></div>
+    <div class="data-row"><span class="data-key">Telefoonnummer</span><span class="data-val" style="color:var(--text-muted)">—</span></div>
+    <div class="data-row"><span class="data-key">Gsm-nummer</span><span class="data-val">+32478654321</span></div>
+    <br><a href="#" class="data-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M15.48 3H7.52C4.07 3 2 5.06 2 8.52V16.47C2 19.94 4.07 22 7.52 22H15.47C18.93 22 20.99 19.94 20.99 16.48V8.52C21 5.06 18.93 3 15.48 3Z" fill="currentColor"/>
+<path d="M21.02 2.98028C19.23 1.18028 17.48 1.14028 15.64 2.98028L14.51 4.10028C14.41 4.20028 14.38 4.34028 14.42 4.47028C15.12 6.92028 17.08 8.88028 19.53 9.58028C19.56 9.59028 19.61 9.59028 19.64 9.59028C19.74 9.59028 19.84 9.55028 19.91 9.48028L21.02 8.36028C21.93 7.45028 22.38 6.58028 22.38 5.69028C22.38 4.79028 21.93 3.90028 21.02 2.98028Z" fill="currentColor"/>
+<path d="M17.86 10.4198C17.59 10.2898 17.33 10.1598 17.09 10.0098C16.89 9.88984 16.69 9.75984 16.5 9.61984C16.34 9.51984 16.16 9.36984 15.98 9.21984C15.96 9.20984 15.9 9.15984 15.82 9.07984C15.51 8.82984 15.18 8.48984 14.87 8.11984C14.85 8.09984 14.79 8.03984 14.74 7.94984C14.64 7.83984 14.49 7.64984 14.36 7.43984C14.25 7.29984 14.12 7.09984 14 6.88984C13.85 6.63984 13.72 6.38984 13.6 6.12984C13.47 5.84984 13.37 5.58984 13.28 5.33984L7.89998 10.7198C7.54998 11.0698 7.20998 11.7298 7.13998 12.2198L6.70998 15.1998C6.61998 15.8298 6.78998 16.4198 7.17998 16.8098C7.50998 17.1398 7.95998 17.3098 8.45998 17.3098C8.56998 17.3098 8.67998 17.2998 8.78998 17.2898L11.76 16.8698C12.25 16.7998 12.91 16.4698 13.26 16.1098L18.64 10.7298C18.39 10.6498 18.14 10.5398 17.86 10.4198Z" fill="currentColor"/>
+</svg> Wijzig je contactgegevens</a>
+  </div>
+  <div class="section-heading">Personen ten laste</div>
+  <div class="card">
+    <p style="font-size:13.5px;color:var(--text-muted)">Je hebt geen personen ten laste</p>
+  </div>
+</main></div>
+
+<!-- ══════════════ BERICHTEN ══════════════ -->
+<div class="page" id="page-berichten"><main class="main">
+  <h1 class="page-title">Correspondentie</h1>
+  <div class="corr-list">
+    <div class="corr-item corr-unread"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">17/02/2026</span><div class="corr-body"><div class="corr-title">Brief schadegeval DentaPlan</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">11/12/2025</span><div class="corr-body"><div class="corr-title">Brief schadegeval DentaPlan</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">04/12/2025</span><div class="corr-body"><div class="corr-title">Ledenbijdragen Jaaropvraging (OGM)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M13.5 13.75H7.5C7.09 13.75 6.75 13.41 6.75 13C6.75 12.59 7.09 12.25 7.5 12.25H13.5C13.91 12.25 14.25 12.59 14.25 13C14.25 13.41 13.91 13.75 13.5 13.75Z" fill="currentColor"/>
+<path d="M11.5 17.75H7.5C7.09 17.75 6.75 17.41 6.75 17C6.75 16.59 7.09 16.25 7.5 16.25H11.5C11.91 16.25 12.25 16.59 12.25 17C12.25 17.41 11.91 17.75 11.5 17.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">23/10/2025</span><div class="corr-body"><div class="corr-title">NL WL en deel lid ontbreken - Dossier afgesloten</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">25/07/2025</span><div class="corr-body"><div class="corr-title">Je dossier arbeidsongeschiktheid (REF: NL deel lid naar lid)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">22/05/2025</span><div class="corr-body"><div class="corr-title">Ledenbijdragen Rappel (OGM)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">15/03/2025</span><div class="corr-body"><div class="corr-title">Brief opvraging bijdrage voor verlenging polis (domiciliëring per kwartaal)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">27/02/2025</span><div class="corr-body"><div class="corr-title">Zorgpremie Vlaamse sociale bescherming</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div><span class="corr-badge">Betaald</span></div>
+    <div class="corr-item corr-read"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">12/02/2025</span><div class="corr-body"><div class="corr-title">Ledenbijdragen Jaaropvraging (OGM)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+    <div class="corr-item corr-unread"><span class="corr-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M16 2H8C4 2 2 4 2 8V21C2 21.55 2.45 22 3 22H16C20 22 22 20 22 16V8C22 4 20 2 16 2Z" fill="currentColor"/>
+<path d="M17 8.75H7C6.59 8.75 6.25 9.09 6.25 9.5C6.25 9.91 6.59 10.25 7 10.25H17C17.41 10.25 17.75 9.91 17.75 9.5C17.75 9.09 17.41 8.75 17 8.75Z" fill="currentColor"/>
+<path d="M14 13.75H7C6.59 13.75 6.25 14.09 6.25 14.5C6.25 14.91 6.59 15.25 7 15.25H14C14.41 15.25 14.75 14.91 14.75 14.5C14.75 14.09 14.41 13.75 14 13.75Z" fill="currentColor"/>
+</svg></span><span class="corr-date">11/12/2024</span><div class="corr-body"><div class="corr-title">Ledenbijdragen Jaaropvraging (OGM)</div><a href="#" class="corr-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M20.5 10.19H17.61C15.24 10.19 13.31 8.26 13.31 5.89V3C13.31 2.45 12.86 2 12.31 2H8.07C4.99 2 2.5 4 2.5 7.57V16.43C2.5 20 4.99 22 8.07 22H15.93C19.01 22 21.5 20 21.5 16.43V11.19C21.5 10.64 21.05 10.19 20.5 10.19Z" fill="currentColor"/>
+<path d="M15.8 2.21048C15.39 1.80048 14.68 2.08048 14.68 2.65048V6.14048C14.68 7.60048 15.92 8.81048 17.43 8.81048C18.38 8.82048 19.7 8.82048 20.83 8.82048C21.4 8.82048 21.7 8.15048 21.3 7.75048C19.86 6.30048 17.28 3.69048 15.8 2.21048Z" fill="currentColor"/>
+<path d="M12.28 14.72C11.99 14.43 11.51 14.43 11.22 14.72L10.5 15.44V11.25C10.5 10.84 10.16 10.5 9.75 10.5C9.34 10.5 9 10.84 9 11.25V15.44L8.28 14.72C7.99 14.43 7.51 14.43 7.22 14.72C6.93 15.01 6.93 15.49 7.22 15.78L9.22 17.78C9.23 17.79 9.24 17.79 9.24 17.8C9.3 17.86 9.38 17.91 9.46 17.95C9.56 17.98 9.65 18 9.75 18C9.85 18 9.94 17.98 10.03 17.94C10.12 17.9 10.2 17.85 10.28 17.78L12.28 15.78C12.57 15.49 12.57 15.01 12.28 14.72Z" fill="currentColor"/>
+</svg> Downloaden (PDF)</a></div></div>
+  </div>
+  <div class="pagination">
+    <button class="page-btn">&lt;&lt;</button>
+    <button class="page-btn">&lt;</button>
+    <button class="page-btn active">1</button>
+    <button class="page-btn">2</button>
+    <button class="page-btn">&gt;</button>
+    <button class="page-btn">&gt;&gt;</button>
+  </div>
+</main></div>
+
+<footer class="site-footer">
+  <div><a href="#">Meer informatie over ons privacybeleid</a><a href="#">Toegankelijkheidsverklaring</a></div>
+  <p>Versie v7.0.0</p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const subNavConfig = {
+  betalingen:   [],
+  uitkeringen:  ['Arbeidsongeschiktheid','Attesten','Ingediende inlichtingenbladen'],
+  ziekenfonds:  ['Lidmaatschap en rechten','Medische toestemmingen','Maximumfactuur','Verzekeringen','Jongerensparen'],
+  selfservice:  ['Documenten','Buitenland','Ongevalsaangifte','isi+'],
+  mijngegevens: ['Contactgegevens','Financieel','Communicatievoorkeuren'],
+  berichten:    ['Correspondentie','Meldingen']
+};
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.main-nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  const items = subNavConfig[tab] || [];
+  const sn = document.getElementById('subNav');
+  if (!items.length) { sn.style.display = 'none'; return; }
+  sn.style.display = 'flex';
+  sn.innerHTML = items.map((item, i) =>
+    `<button class="sub-nav-item ${i===0?'active':''}" onclick="this.parentNode.querySelectorAll('.sub-nav-item').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${item}</button>`
+  ).join('');
+}
+
+function toggleRow(id) {
+  const row = document.getElementById(id);
+  const btn = document.getElementById('btn-' + id);
+  row.classList.toggle('open');
+}
+
+
+document.querySelectorAll('.year-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    this.closest('.year-tabs').querySelectorAll('.year-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.page-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    this.closest('.pagination').querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+    if (!['<<','<','>','>>'].includes(this.textContent.trim())) {
+      this.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>

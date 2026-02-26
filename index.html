@@ -208,6 +208,23 @@
   .site-footer a { color:var(--blue); font-size:12px; text-decoration:none; margin:0 10px; }
   .site-footer p { font-size:11px; color:var(--text-muted); margin-top:5px; }
 
+
+  /* ─── BURGER MENU ─── */
+  .burger-btn { display:none; flex-direction:column; justify-content:center; gap:5px; width:36px; height:36px; background:transparent; border:none; cursor:pointer; padding:6px; border-radius:8px; transition:background .2s; }
+  .burger-btn:hover { background:var(--surface2); }
+  .burger-btn span { display:block; width:20px; height:2px; background:var(--text); border-radius:2px; transition:all .3s; }
+  .burger-btn.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+  .burger-btn.open span:nth-child(2) { opacity:0; }
+  .burger-btn.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-nav-overlay { display:none; position:fixed; top:52px; left:0; right:0; bottom:0; background:rgba(0,0,0,0.3); z-index:90; }
+  .mobile-nav-overlay.open { display:block; }
+  .mobile-nav-drawer { position:fixed; top:52px; left:0; right:0; background:var(--surface); z-index:91; border-bottom:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,0.12); transform:translateY(-100%); transition:transform .25s ease; }
+  .mobile-nav-drawer.open { transform:translateY(0); }
+  .mobile-nav-drawer .main-nav-item { display:block; width:100%; text-align:left; padding:14px 20px; font-size:15px; border-bottom:1px solid var(--border); }
+  .mobile-nav-drawer .main-nav-item.active::after { display:none; }
+  .mobile-nav-drawer .main-nav-item.active { background:var(--red-light); color:var(--red); }
+
   @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
 
   /* ─── MOBILE ─── */
@@ -215,13 +232,14 @@
     .topbar { padding:0 16px; height:52px; }
     .topbar-action span, .topbar-action:not(.user-pill) > svg + * { display:none; }
     .topbar-action { padding:6px 8px; }
+    .topbar-right { display:none; }
+    .lang-switch { display:none; }
     .logo-text { font-size:17px; }
     .user-name { display:none; }
     .user-pill { padding:4px 8px 4px 4px; }
 
-    .main-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none; }
-    .main-nav::-webkit-scrollbar { display:none; }
-    .main-nav-item { padding:11px 12px; font-size:12.5px; }
+    .main-nav { display:none; }
+    .burger-btn { display:flex; }
 
     .sub-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none; }
     .sub-nav::-webkit-scrollbar { display:none; }
@@ -307,8 +325,22 @@
       <div class="user-avatar">SJ</div>
       <span class="user-name">Sophie Janssen</span>
     </button>
+  
   </div>
+  <button class="burger-btn" id="burgerBtn" onclick="toggleBurger()"><span></span><span></span><span></span></button>
 </header>
+
+<!-- ─── MOBILE NAV DRAWER ─── -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="toggleBurger()"></div>
+<div class="mobile-nav-drawer" id="mobileNavDrawer">
+  <button class="main-nav-item active" onclick="switchTab('betalingen',this);toggleBurger()">Betalingen</button>
+  <button class="main-nav-item" onclick="switchTab('uitkeringen',this);toggleBurger()">Uitkeringen</button>
+  <button class="main-nav-item" onclick="switchTab('ziekenfonds',this);toggleBurger()">Ziekenfondsdossier</button>
+  <button class="main-nav-item" onclick="switchTab('selfservice',this);toggleBurger()">Self service</button>
+  <button class="main-nav-item" onclick="switchTab('mijngegevens',this);toggleBurger()">Mijn gegevens</button>
+  <button class="main-nav-item" onclick="switchTab('berichten',this);toggleBurger()">Berichten</button>
+</div>
+
 
 <!-- ─── MAIN NAV ─── -->
 <nav class="main-nav">
@@ -750,7 +782,13 @@ const subNavConfig = {
 
 function switchTab(tab, btn) {
   document.querySelectorAll('.main-nav-item').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+    // sync both navs
+    document.querySelectorAll('.main-nav-item').forEach(b => {
+      if (b.textContent.trim() === btn.textContent.trim()) b.classList.add('active');
+    });
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
   const items = subNavConfig[tab] || [];
@@ -785,9 +823,29 @@ document.querySelectorAll('.page-btn').forEach(btn => {
   });
 });
 
+
+function toggleBurger() {
+  const btn = document.getElementById('burgerBtn');
+  const drawer = document.getElementById('mobileNavDrawer');
+  const overlay = document.getElementById('mobileNavOverlay');
+  btn.classList.toggle('open');
+  drawer.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', function() {
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    
+function toggleBurger() {
+  const btn = document.getElementById('burgerBtn');
+  const drawer = document.getElementById('mobileNavDrawer');
+  const overlay = document.getElementById('mobileNavOverlay');
+  btn.classList.toggle('open');
+  drawer.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+
+document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     this.classList.add('active');
   });
 });

@@ -209,6 +209,57 @@
   .site-footer p { font-size:11px; color:var(--text-muted); margin-top:5px; }
 
   @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    .topbar { padding:0 16px; height:52px; }
+    .topbar-action span, .topbar-action:not(.user-pill) > svg + * { display:none; }
+    .topbar-action { padding:6px 8px; }
+    .logo-text { font-size:17px; }
+    .user-name { display:none; }
+    .user-pill { padding:4px 8px 4px 4px; }
+
+    .main-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none; }
+    .main-nav::-webkit-scrollbar { display:none; }
+    .main-nav-item { padding:11px 12px; font-size:12.5px; }
+
+    .sub-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none; }
+    .sub-nav::-webkit-scrollbar { display:none; }
+
+    .main { padding:16px 16px 56px; }
+
+    .stat-grid { grid-template-columns:1fr; gap:10px; }
+    .stat-amount { font-size:22px; }
+
+    .filters-card { padding:12px 14px; gap:10px; }
+
+    table { font-size:12.5px; }
+    thead th { padding:8px 10px; font-size:10px; }
+    tbody td { padding:12px 10px; }
+    .td-check { display:none; }
+    thead th:first-child { display:none; }
+    .badge { font-size:11px; padding:3px 8px; }
+    .amt-pos, .amt-neg { font-size:13px; }
+
+    .table-header { padding:12px 14px; flex-wrap:wrap; gap:8px; }
+    .table-actions { gap:5px; }
+    .btn { padding:6px 10px; font-size:12px; }
+
+    .data-row { grid-template-columns:1fr; gap:2px; padding:10px 0; }
+    .data-key { font-size:11px; color:var(--text-muted); }
+    .data-val { font-size:13px; }
+
+    .corr-item { padding:12px 14px; gap:10px; }
+    .corr-date { min-width:72px; font-size:11px; }
+    .corr-title { font-size:12.5px; }
+
+    .service-row { padding:12px 14px; }
+
+    .page-title { font-size:20px; }
+    .section-heading { font-size:14px; }
+
+    .site-footer { padding:14px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -731,6 +782,13 @@ document.querySelectorAll('.page-btn').forEach(btn => {
     if (!['<<','<','>','>>'].includes(this.textContent.trim())) {
       this.classList.add('active');
     }
+  });
+});
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
   });
 });
 </script>

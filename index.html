@@ -49,8 +49,8 @@
   .logo-sub  { font-size:10px; color:var(--text-muted); font-weight:500; letter-spacing:1.2px; text-transform:uppercase; margin-top:2px; }
 
   .topbar-right { display:flex; align-items:center; gap:4px; }
-  .lang-switch { display:flex; gap:2px; background:var(--surface2); border-radius:7px; padding:3px; margin-right:8px; }
-  .lang-btn { padding:4px 10px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; border:none; background:transparent; color:var(--text-muted); transition:all .2s; font-family:'Inter',sans-serif; letter-spacing:.3px; }
+  .lang-switch { display:flex; align-items:center; gap:2px; background:var(--surface2); border-radius:7px; padding:3px; margin-right:8px; }
+  .lang-btn { min-width:32px; height:22px; padding:0 8px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; border:none; background:transparent; color:var(--text-muted); transition:all .2s; font-family:'Inter',sans-serif; letter-spacing:.3px; display:inline-flex; align-items:center; justify-content:center; }
   .lang-btn.active { background:var(--red); color:white; }
 
   .topbar-action { display:flex; align-items:center; gap:5px; padding:6px 10px; border-radius:8px; background:transparent; border:none; cursor:pointer; font-size:12.5px; font-weight:500; color:var(--text-muted); font-family:'Inter',sans-serif; transition:background .2s; position:relative; white-space:nowrap; }
@@ -217,19 +217,27 @@
   .burger-btn.open span:nth-child(2) { opacity:0; }
   .burger-btn.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
 
-  .mobile-nav-overlay { display:none; position:fixed; top:52px; left:0; right:0; bottom:0; background:rgba(0,0,0,0.3); z-index:90; }
+  .mobile-nav-overlay { display:none; position:fixed; top:56px; left:0; right:0; bottom:0; background:rgba(28,25,23,0.34); z-index:90; backdrop-filter:blur(2px); }
   .mobile-nav-overlay.open { display:block; }
-  .mobile-nav-drawer { position:fixed; top:52px; left:0; right:0; background:var(--surface); z-index:91; border-bottom:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,0.12); transform:translateY(-100%); transition:transform .25s ease; }
+  .mobile-nav-drawer { position:fixed; top:56px; left:0; right:0; max-height:calc(100vh - 56px); overflow:auto; background:var(--surface); z-index:91; border-bottom:1px solid var(--border); box-shadow:0 14px 28px rgba(0,0,0,0.14); transform:translateY(-100%); transition:transform .25s ease; }
   .mobile-nav-drawer.open { transform:translateY(0); }
-  .mobile-nav-drawer .main-nav-item { display:block; width:100%; text-align:left; padding:14px 20px; font-size:15px; border-bottom:1px solid var(--border); }
-  .mobile-nav-drawer .main-nav-item.active::after { display:none; }
-  .mobile-nav-drawer .main-nav-item.active { background:var(--red-light); color:var(--red); }
+  .mobile-panel { padding:16px 14px 18px; }
+  .mobile-panel .lang-switch { display:grid; grid-template-columns:1fr 1fr; margin:0 0 10px; width:100%; max-width:128px; padding:3px; border-radius:10px; }
+  .mobile-panel .lang-btn { min-width:0; height:26px; border-radius:7px; font-size:11px; }
+  .mobile-panel-actions { display:grid; gap:10px; }
+  .mobile-panel .topbar-action { width:100%; justify-content:flex-start; padding:12px 13px; font-size:13px; border:1px solid var(--border); border-radius:12px; color:var(--text); background:var(--surface2); }
+  .mobile-panel .topbar-action:hover { background:var(--surface2); color:var(--text); }
+  .mobile-panel .user-pill { width:100%; justify-content:flex-start; margin:4px 0 0; border:1px solid var(--border); border-radius:12px; padding:8px 10px 8px 8px; }
+  .mobile-panel .notif-count { top:2px; left:2px; }
 
   @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
 
   /* ─── MOBILE ─── */
   @media (max-width: 768px) {
-    .topbar { padding:0 16px; height:52px; }
+    body { background:linear-gradient(180deg, #faf8f5 0%, #f5f4f2 46%, #eeece8 100%); }
+    .topbar { padding:0 12px; height:56px; background:var(--surface); }
+    .logo { gap:8px; }
+    .logo-svg svg { width:30px; height:30px; }
     .topbar-action span, .topbar-action:not(.user-pill) > svg + * { display:none; }
     .topbar-action { padding:6px 8px; }
     .topbar-right { display:none; }
@@ -238,20 +246,33 @@
     .user-name { display:none; }
     .user-pill { padding:4px 8px 4px 4px; }
 
-    .main-nav { display:none; }
-    .burger-btn { display:flex; }
+    .main-nav { display:flex; position:sticky; top:56px; z-index:88; gap:8px; padding:10px 12px; overflow-x:auto; scrollbar-width:none; background:var(--bg); border-bottom:1px solid var(--border); }
+    .main-nav::-webkit-scrollbar { display:none; }
+    .main-nav-item { padding:8px 14px; font-size:12.5px; font-weight:600; border:1px solid var(--border); background:var(--surface); border-radius:999px; }
+    .main-nav-item.active { color:white; background:var(--red); border-color:var(--red); }
+    .main-nav-item.active::after { display:none; }
+    .burger-btn { display:flex; width:40px; height:40px; border:1px solid var(--border); border-radius:11px; background:var(--surface); }
 
-    .sub-nav { padding:0 8px; overflow-x:auto; scrollbar-width:none; }
-    .sub-nav::-webkit-scrollbar { display:none; }
+    .sub-nav { position:sticky; top:107px; z-index:87; display:flex; flex-wrap:wrap; gap:8px; padding:0 12px 10px; overflow:visible; background:var(--bg); border-bottom:1px solid var(--border); }
+    .sub-nav-item { padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); font-size:12px; }
+    .sub-nav-item.active { background:var(--red-light); border-color:rgba(218,0,47,0.25); }
+    .sub-nav-item.active::after { display:none; }
 
-    .main { padding:16px 16px 56px; }
+    .main { padding:18px 12px 56px; }
 
     .stat-grid { grid-template-columns:1fr; gap:10px; }
+    .stat-card { border-radius:16px; padding:18px; box-shadow:0 8px 20px rgba(28,25,23,0.08); }
     .stat-amount { font-size:22px; }
 
-    .filters-card { padding:12px 14px; gap:10px; }
+    .filters-card { padding:13px; gap:10px; border-radius:16px; box-shadow:0 8px 18px rgba(28,25,23,0.06); }
+    .filter-label { width:100%; }
+    .year-tabs { max-width:100%; overflow-x:auto; }
 
+    .table-card { border-radius:16px; box-shadow:0 10px 20px rgba(28,25,23,0.07); overflow:auto; }
+    .table-header { padding:12px 12px; }
+    .table-actions { width:100%; justify-content:flex-end; }
     table { font-size:12.5px; }
+    table { min-width:640px; }
     thead th { padding:8px 10px; font-size:10px; }
     tbody td { padding:12px 10px; }
     .td-check { display:none; }
@@ -261,11 +282,14 @@
 
     .table-header { padding:12px 14px; flex-wrap:wrap; gap:8px; }
     .table-actions { gap:5px; }
-    .btn { padding:6px 10px; font-size:12px; }
+    .btn { padding:8px 11px; font-size:12px; border-radius:10px; }
 
     .data-row { grid-template-columns:1fr; gap:2px; padding:10px 0; }
     .data-key { font-size:11px; color:var(--text-muted); }
     .data-val { font-size:13px; }
+
+    .card { border-radius:16px; padding:16px; box-shadow:0 8px 18px rgba(28,25,23,0.06); }
+    .info-banner { border-left:none; border-top:3px solid var(--blue); border-radius:12px; padding:12px 13px; }
 
     .corr-item { padding:12px 14px; gap:10px; }
     .corr-date { min-width:72px; font-size:11px; }
@@ -333,12 +357,23 @@
 <!-- ─── MOBILE NAV DRAWER ─── -->
 <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="toggleBurger()"></div>
 <div class="mobile-nav-drawer" id="mobileNavDrawer">
-  <button class="main-nav-item active" onclick="switchTab('betalingen',this);toggleBurger()">Betalingen</button>
-  <button class="main-nav-item" onclick="switchTab('uitkeringen',this);toggleBurger()">Uitkeringen</button>
-  <button class="main-nav-item" onclick="switchTab('ziekenfonds',this);toggleBurger()">Ziekenfondsdossier</button>
-  <button class="main-nav-item" onclick="switchTab('selfservice',this);toggleBurger()">Self service</button>
-  <button class="main-nav-item" onclick="switchTab('mijngegevens',this);toggleBurger()">Mijn gegevens</button>
-  <button class="main-nav-item" onclick="switchTab('berichten',this);toggleBurger()">Berichten</button>
+  <div class="mobile-panel">
+    <div class="lang-switch">
+      <button class="lang-btn active">NL</button>
+      <button class="lang-btn">FR</button>
+    </div>
+    <div class="mobile-panel-actions">
+      <button class="topbar-action">Meldingen</button>
+      <button class="topbar-action"><div style="position:relative;display:flex"><span class="notif-count">9</span></div> Correspondentie</button>
+      <button class="topbar-action">Contact</button>
+      <button class="topbar-action">Instellingen</button>
+      <button class="topbar-action">Afmelden</button>
+      <button class="user-pill">
+        <div class="user-avatar">SJ</div>
+        <span class="user-name" style="display:inline">Sophie Janssen</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 
@@ -772,7 +807,7 @@
 
 <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 const subNavConfig = {
-  betalingen:   [],
+  betalingen:   ['Overzicht','Transacties','Zorgverlener'],
   uitkeringen:  ['Arbeidsongeschiktheid','Attesten','Ingediende inlichtingenbladen'],
   ziekenfonds:  ['Lidmaatschap en rechten','Medische toestemmingen','Maximumfactuur','Verzekeringen','Jongerensparen'],
   selfservice:  ['Documenten','Buitenland','Ongevalsaangifte','isi+'],
@@ -835,20 +870,12 @@ function toggleBurger() {
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', function() {
-    
-function toggleBurger() {
-  const btn = document.getElementById('burgerBtn');
-  const drawer = document.getElementById('mobileNavDrawer');
-  const overlay = document.getElementById('mobileNavOverlay');
-  btn.classList.toggle('open');
-  drawer.classList.toggle('open');
-  overlay.classList.toggle('open');
-}
-
-document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     this.classList.add('active');
   });
 });
+
+switchTab('betalingen', document.querySelector('.main-nav .main-nav-item.active'));
 </script>
 </body>
 </html>
